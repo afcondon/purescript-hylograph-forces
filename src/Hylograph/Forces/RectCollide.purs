@@ -23,8 +23,13 @@
 -- |    ```
 -- |
 -- |    The pair overlaps when `ox > 0` and `oy > 0`. If it does, the push is
--- |    along x if `ox <= oy` and along y otherwise. If i is held on that
--- |    axis, nothing more happens for this pair. Otherwise
+-- |    along the axis on which they overlap least (x if `ox <= oy`, y
+-- |    otherwise), unless both i and j are held on that axis: a push along
+-- |    it could never separate them, so it goes along the other axis
+-- |    instead. If both are held on both axes, nothing happens for this
+-- |    pair. If i is held on the axis chosen, nothing more happens for this
+-- |    pair (j, which is then not held on it, takes the whole push on its
+-- |    own turn). Otherwise
 -- |
 -- |    ```
 -- |    share = 1                      if j is held on that axis
@@ -38,7 +43,10 @@
 -- |    and if exactly zero, -1 when i < j and +1 when i > j.
 -- |
 -- | So a held rectangle is never moved, and what overlaps it takes the whole
--- | correction; two free rectangles share it, the smaller moving more.
+-- | correction; two free rectangles share it, the smaller moving more; and
+-- | two rectangles held on the same axis (two wide labels kept on one rank
+-- | by `heldY`) are pushed apart along the other. The choice of axis is the
+-- | same from both sides of a pair, since `ox`, `oy` and "both held" are.
 -- |
 -- | THE SQUEEZE. A wide rectangle nearly always overlaps another least
 -- | vertically, so it is only ever pushed up or down; caught between two
@@ -320,8 +328,12 @@ apply (RectCollide force) = case force.squeezed of
             otherArea = other.item.halfWidth * other.item.halfHeight
             byArea = if area + otherArea > 0.0 then otherArea / (area + otherArea) else 0.5
             tie = if box.index < other.item.index then -1.0 else 1.0
+            -- An axis on which both are held cannot separate them, so the
+            -- push goes along the other one.
+            jammedX = heldX && force.heldX other.item.node
+            jammedY = heldY && force.heldY other.item.node
           in
-            if overlapX <= overlapY then
+            if not jammedX && (jammedY || overlapX <= overlapY) then
               if heldX then go rest vx vy upX downX upY downY
               else
                 let

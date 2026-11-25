@@ -35,7 +35,7 @@ going to the Rust/WASM kernel? The answer measured here is in
 | `…Forces.Linkage` | `link.js` | links joined to their nodes, by place or by id (d3's error for a missing node) |
 | `…Forces.Node` | | the node type, and the package's only foreign code |
 | `…Forces.Towards` | kernel | a spring from each node to its own target point |
-| `…Forces.RectCollide` | kernel | axis-aligned rectangles pushed apart along the axis of least overlap; a pinned one is never moved; a filter and pairs by group; optionally a squeezed rectangle goes through |
+| `…Forces.RectCollide` | kernel | axis-aligned rectangles pushed apart along the axis of least overlap, or the other axis when both are held on that one; a pinned one is never moved; a filter and pairs by group; optionally a squeezed rectangle goes through |
 | `…Forces.Contain` | kernel | keep nodes (circles, rectangles, rounded rectangles) inside a rectangle, circle or convex polygon: soft force, optional hard clamp, region per node |
 | `…Forces.Cohesion` | kernel | pull each node toward its group's centroid |
 | `…Forces.ManyBody` (`Scope`) | kernel | many-body within groups only, or between groups only |
@@ -81,6 +81,7 @@ npm install && npm run build:es      # ./output-es, through purs-backend-es
 npm run build:kernel                 # the Rust kernel at f64 from its current source, into test/kernel-f64
 node test/differential.mjs           # against d3-force and the kernel, bit for bit
                                      #   --output output-es   --quick   --only d3 | kernel
+node test/held-axis.mjs              # rectangles held on one axis part along the other
 node test/timing.mjs --output output,output-es
 node test/timing-new.mjs             # the forces d3 does not have, beside the WASM kernel
 node test/differential-3d.mjs        # the 3D kernel against d3-force-3d, bit for bit

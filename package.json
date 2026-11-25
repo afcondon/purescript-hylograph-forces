@@ -8,7 +8,7 @@
     "build": "spago build",
     "build:es": "spago build && purs-backend-es build --corefn-dir output --output-dir output-es",
     "build:kernel": "KERNEL=\"${FORCE_KERNEL:-../../purescript-hylograph-showcases/wasm-force-demo/force-kernel}\"; OUT=\"$PWD/test/kernel-f64\"; cd \"$KERNEL\" && PATH=$HOME/.cargo/bin:$PATH wasm-pack build --target web --out-dir \"$OUT\" -- --features f64",
-    "test": "node test/differential.mjs",
+    "test": "node test/held-axis.mjs && node test/differential.mjs",
     "timing": "node test/timing.mjs"
   },
   "devDependencies": {
